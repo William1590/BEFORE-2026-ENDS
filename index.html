@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Before 2026 Ends</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f1ece0;--card:#faf6ec;--ink:#1a1712;--muted:#6b6457;--line:#d9d1bd;--accent:#8a3b2e;--accent-ink:#fff;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17140f;--card:#211d16;--ink:#f1ead9;--muted:#a79f8d;--line:#3a342a;--accent:#d98b78;--accent-ink:#1a1712;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#17140f;--card:#211d16;--ink:#f1ead9;--muted:#a79f8d;--line:#3a342a;--accent:#d98b78;--accent-ink:#1a1712;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Cormorant Garamond",Georgia,"Times New Roman",serif;font-size:20px;line-height:1.35}
+main{max-width:640px;margin:0 auto;padding:28px 18px 60px}
+h1{font-size:38px;line-height:1.1;margin:16px 0 8px}
+.sub{color:var(--muted);margin:0 0 24px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 18px;margin-bottom:18px}
+.card.missing{border-color:var(--accent)}
+.q{font-size:26px;font-weight:700;line-height:1.15;margin:0 0 14px}
+label.opt{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;cursor:pointer}
+label.opt:has(input:checked){border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
+label.opt input{margin-top:5px;accent-color:var(--accent)}
+.k{font-weight:700;min-width:1.2em}
+textarea,input[type=text]{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:6px}
+textarea{min-height:90px;resize:vertical}
+.other-box{display:none;margin:-2px 0 8px}
+.other-box.show{display:block}
+button,a.btn{display:inline-block;font:inherit;font-weight:700;background:var(--accent);color:var(--accent-ink);border:0;border-radius:12px;padding:13px 22px;cursor:pointer;text-decoration:none;margin:6px 8px 6px 0}
+button.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+.err{color:var(--accent);min-height:1.2em;margin:4px 0}
+#done{display:none}
+#preview{min-height:200px;font-size:16px;font-family:ui-monospace,Menlo,monospace}
+</style>
+</head>
+<body>
+<main>
+<section id="form">
+  <h1>Before 2026 ends…</h1>
+  <p class="sub">A few honest questions, just between us. No wrong answers, and no one gets defensive. If none of the options fit, pick “Something else” and say it your way.</p>
+  <div class="card"><div class="q" style="font-size:22px">Your name (optional)</div><input type="text" id="who" placeholder="Your name" autocomplete="name"></div>
+  <div id="qs"></div>
+  <p class="err" id="err"></p>
+  <button id="go" type="button">Finish &amp; send</button>
+</section>
+
+<section id="done">
+  <h1>Thank you ♡</h1>
+  <p class="sub" id="sub">Tap the button below. Your email app will open with your answers already written, addressed to him. Just press send.</p>
+  <a class="btn" id="mail" href="#">Open email &amp; send</a>
+  <button class="ghost" id="copy" type="button">Copy my answers</button>
+  <p class="sub" id="note"></p>
+  <textarea id="preview" readonly></textarea>
+  <button class="ghost" id="back" type="button">← Edit my answers</button>
+</section>
+</main>
+<script>
+var TO="oswardmlotha@gmail.com";
+/* Paste your free Web3Forms access key here (get it at web3forms.com using oswardmlotha@gmail.com) */
+var KEY="85d11490-bae4-4287-97de-de23d577a82a";
+var QS=[
+ {q:"What do you wish I’d said more often this year?",o:["“I’m proud of you.”","“I’m sorry. I was wrong.”","“I appreciate everything you do.”","“I still have a crush on you.”"]},
+ {q:"What do you miss most about how I treated you when we first started dating?",o:["The random “I miss you” texts","The way you flirted with me","The little dates and surprises","Nothing. You still do all of it."]},
+ {q:"What should we leave behind in 2026?",o:["Giving each other the silent treatment","Bringing up old arguments","Assuming the worst instead of asking","Keeping score of who does more"]},
+ {q:"Did I make you feel more loved or more taken for granted this year?",o:["Loved. You made it clear.","Loved, but not always appreciated.","Honestly, a little of both.","Taken for granted more than I want to admit."]},
+ {q:"What do you want more of from me in 2027?",o:["Dates you plan without me asking","Reassurance without having to ask for it","Quality time without our phones","More affection just because"]}
+];
+var L="ABCD",qs=document.getElementById("qs");
+QS.forEach(function(item,i){
+  var c=document.createElement("div");c.className="card";c.id="c"+i;
+  var h=document.createElement("div");h.className="q";h.textContent=(i+1)+". "+item.q;c.appendChild(h);
+  item.o.concat(["__other"]).forEach(function(t,j){
+    var lb=document.createElement("label");lb.className="opt";
+    var r=document.createElement("input");r.type="radio";r.name="q"+i;r.value=String(j);
+    var k=document.createElement("span");k.className="k";k.textContent=j<4?L[j]+".":"✎";
+    var s=document.createElement("span");s.textContent=j<4?t:"Something else (I’ll type it)";
+    lb.appendChild(r);lb.appendChild(k);lb.appendChild(s);c.appendChild(lb);
+    r.addEventListener("change",function(){
+      document.getElementById("ob"+i).classList.toggle("show",j===4);
+      if(j===4)document.getElementById("ot"+i).focus();
+    });
+  });
+  var b=document.createElement("div");b.className="other-box";b.id="ob"+i;
+  var t=document.createElement("textarea");t.id="ot"+i;t.placeholder="Type your answer here…";
+  b.appendChild(t);c.appendChild(b);qs.appendChild(c);
+});
+function collect(){
+  var out=[],bad=-1;
+  QS.forEach(function(item,i){
+    var sel=document.querySelector('input[name="q'+i+'"]:checked'),card=document.getElementById("c"+i);
+    card.classList.remove("missing");
+    var ans=null;
+    if(sel){
+      var j=+sel.value;
+      if(j<4)ans=L[j]+". "+item.o[j];
+      else{var tx=document.getElementById("ot"+i).value.trim();if(tx)ans="In her own words: "+tx;}
+    }
+    if(ans===null){if(bad<0)bad=i;card.classList.add("missing");}
+    out.push({q:item.q,a:ans});
+  });
+  return{out:out,bad:bad};
+}
+function compose(out){
+  var n=document.getElementById("who").value.trim();
+  var s="Her answers"+(n?" ("+n+")":"")+" to “Before 2026 ends”\n\n";
+  out.forEach(function(x,i){s+=(i+1)+". "+x.q+"\n   → "+x.a+"\n\n";});
+  return s.trim();
+}
+document.getElementById("go").addEventListener("click",function(){
+  var r=collect(),e=document.getElementById("err");
+  if(r.bad>=0){e.textContent="Please answer question "+(r.bad+1)+" (if you pick “Something else”, type your answer).";document.getElementById("c"+r.bad).scrollIntoView({behavior:"smooth",block:"center"});return;}
+  e.textContent="";
+  var body=compose(r.out);
+  document.getElementById("mail").href="mailto:"+TO+"?subject="+encodeURIComponent("My answers: Before 2026 ends")+"&body="+encodeURIComponent(body);
+  document.getElementById("preview").value=body;
+  function show(sent){
+    document.getElementById("form").style.display="none";
+    document.getElementById("done").style.display="block";
+    if(sent){document.getElementById("sub").textContent="Your answers were sent to him. Nothing else to do.";["mail","copy","preview","back"].forEach(function(id){document.getElementById(id).style.display="none";});}
+    window.scrollTo(0,0);
+  }
+  if(KEY.indexOf("PASTE")===0){show(false);return;}
+  var btn=document.getElementById("go");btn.disabled=true;btn.textContent="Sending…";
+  fetch("https://api.web3forms.com/submit",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},
+    body:JSON.stringify({access_key:KEY,subject:"Her answers: Before 2026 ends",from_name:document.getElementById("who").value.trim()||"Her",message:body})})
+  .then(function(x){return x.json();})
+  .then(function(d){btn.disabled=false;btn.textContent="Finish & send";if(d.success)show(true);else{show(false);document.getElementById("sub").textContent="Sending didn’t work, so please use the button below.";}})
+  .catch(function(){btn.disabled=false;btn.textContent="Finish & send";show(false);document.getElementById("sub").textContent="Sending didn’t work, so please use the button below.";});
+});
+document.getElementById("back").addEventListener("click",function(){
+  document.getElementById("done").style.display="none";
+  document.getElementById("form").style.display="block";
+});
+document.getElementById("copy").addEventListener("click",function(){
+  var p=document.getElementById("preview"),n=document.getElementById("note");
+  p.select();
+  try{navigator.clipboard.writeText(p.value).then(function(){n.textContent="Copied! Paste it into a message to him.";},function(){document.execCommand("copy");n.textContent="Copied! Paste it into a message to him.";});}
+  catch(x){try{document.execCommand("copy");n.textContent="Copied! Paste it into a message to him.";}catch(y){n.textContent="Press and hold the text below to copy it.";}}
+});
+</script>
+</body>
+</html>
