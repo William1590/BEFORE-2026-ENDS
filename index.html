@@ -40,7 +40,7 @@ button.ghost{background:transparent;color:var(--accent);border:1px solid var(--a
 <section id="form">
   <h1>Before 2026 ends…</h1>
   <p class="sub">A few honest questions, just between us. No wrong answers, and no one gets defensive. If none of the options fit, pick “Something else” and say it your way.</p>
-  <div class="card"><div class="q" style="font-size:22px">Your name (optional)</div><input type="text" id="who" placeholder="Your name" autocomplete="name"></div>
+  <div class="card"><div class="q" style="font-size:22px">Your name</div><input type="text" id="who" placeholder="Your name" autocomplete="name"></div>
   <div id="qs"></div>
   <p class="err" id="err"></p>
   <button id="go" type="button">Finish &amp; send</button>
@@ -48,12 +48,6 @@ button.ghost{background:transparent;color:var(--accent);border:1px solid var(--a
 
 <section id="done">
   <h1>Thank you ♡</h1>
-  <p class="sub" id="sub">Tap the button below. Your email app will open with your answers already written, addressed to him. Just press send.</p>
-  <a class="btn" id="mail" href="#">Open email &amp; send</a>
-  <button class="ghost" id="copy" type="button">Copy my answers</button>
-  <p class="sub" id="note"></p>
-  <textarea id="preview" readonly></textarea>
-  <button class="ghost" id="back" type="button">← Edit my answers</button>
 </section>
 </main>
 <script>
